@@ -12,8 +12,27 @@ const emit = defineEmits<{
     regeneratePart: [index: number];
 }>();
 
-/** Кнопка ↻ у части имеет смысл, только если частей несколько. */
-const canRegenerateParts = computed(() => props.name.parts.length > 1);
+/**
+ * Кнопка ↻ есть у каждой части, кроме связанных: у группы частей,
+ * которые меняются вместе, она одна — у первой части группы.
+ */
+function canRegenerate(index: number): boolean {
+    const group = props.name.parts[index].group;
+    if (group === undefined) return true;
+    return props.name.parts.findIndex((part) => part.group === group) === index;
+}
+
+/** Подсказка к ↻: для группы перечисляем все части, которые поменяются. */
+function rerollTitle(index: number): string {
+    const parts = props.name.parts;
+    const group = parts[index].group;
+    const labels = (group === undefined ? [parts[index]] : parts.filter((part) => part.group === group))
+        .map((part) => (part.label ?? 'имя').toLowerCase());
+    if (parts.length === 1) return 'Другое имя';
+    // «детское имя» + «взрослое имя» → «детское и взрослое имя»
+    const head = labels.slice(0, -1).map((label) => label.replace(/ имя$/, ''));
+    return `Другое ${[...head, labels[labels.length - 1]].join(' и ')}`;
+}
 
 /** Слой значений показываем, только если Градье их вообще поддерживает. */
 const showMeanings = computed(() => props.gradje?.hasMeanings ?? false);
@@ -69,10 +88,10 @@ async function copy() {
                     <div class="name-card__value">{{ part.value }}</div>
                     <div v-if="part.label" class="name-card__part-label">{{ part.label }}</div>
                     <button
-                        v-if="canRegenerateParts"
+                        v-if="canRegenerate(index)"
                         type="button"
                         class="name-card__reroll"
-                        :title="`Другое ${(part.label ?? 'имя').toLowerCase()}`"
+                        :title="rerollTitle(index)"
                         :aria-label="`Перегенерировать: ${part.label ?? part.value}`"
                         @click="emit('regeneratePart', index)"
                     >

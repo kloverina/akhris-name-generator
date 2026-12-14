@@ -42,6 +42,11 @@ export interface NamePart {
     morphemes?: NameMorpheme[];
     /** Итоговое значение части целиком — «Несущий нежность». Опционально. */
     meaning?: string;
+    /**
+     * Связанные части с одинаковой группой перегенерируются вместе
+     * (у Биекана взрослое имя выводится из детского). Опционально.
+     */
+    group?: string;
 }
 
 export interface GeneratedName {
@@ -71,5 +76,10 @@ export interface GradjeConfig {
      */
     hasMeanings: boolean;
     options: GeneratorOption[];
+    /**
+     * Параметры для общей выдачи («Все Градья»), где свои параметры не выбираются.
+     * Например, чтобы не показывать там имена, которые пока только берутся из примеров.
+     */
+    mixedOptions?: Record<string, string | boolean>;
     generate: (params: GeneratorParams) => GeneratedName;
 }

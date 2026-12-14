@@ -19,5 +19,8 @@ export const taveriaGradje: GradjeConfig = {
             ],
         },
     ],
+    // Новый стиль пока не генерируется, а берётся из примеров: в общей выдаче
+    // он бы сильно повторялся, поэтому там только традиционные имена.
+    mixedOptions: { style: 'traditional' },
     generate: generateTaveriaName,
 };

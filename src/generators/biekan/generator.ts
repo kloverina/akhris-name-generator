@@ -95,8 +95,9 @@ function resolveForm(option: unknown): Form {
 
 function buildParts(birth: string, suffix: string, family: string, form: Form): NamePart[] {
   return [
-    { kind: 'birth', label: 'Детское имя', value: capitalize(birth) },
-    { kind: 'adult', label: 'Взрослое имя', value: formatAdult(birth, suffix, form) },
+    // Взрослое имя строится из детского, поэтому они перегенерируются вместе.
+    { kind: 'birth', label: 'Детское имя', value: capitalize(birth), group: 'name' },
+    { kind: 'adult', label: 'Взрослое имя', value: formatAdult(birth, suffix, form), group: 'name' },
     { kind: 'family', label: 'Старое имя', value: family },
   ];
 }

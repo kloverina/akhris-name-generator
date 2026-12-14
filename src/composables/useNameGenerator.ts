@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { gradjes, findGradje } from '@/generators/registry.ts';
-import type { Gender, GeneratedName } from '@/generators/types.ts';
+import type { Gender, GeneratedName, NamePart } from '@/generators/types.ts';
 
 /** `'all'` — случайное Градье для каждой карточки. */
 export type GradjeFilter = string | 'all';
@@ -35,7 +35,7 @@ export function useNameGenerator() {
             // Генераторы, где имена делятся по полу (Таверия), по-прежнему его учитывают.
             return gradje.generate({
                 gender: pick<Gender>(['male', 'female']),
-                options: single ? options : {},
+                options: single ? options : (gradje.mixedOptions ?? {}),
             });
         };
 
@@ -58,9 +58,11 @@ export function useNameGenerator() {
     }
 
     /**
-     * Перегенерировать одну часть имени (личное или гордое), оставив остальные.
-     * Берём новое имя того же Градья и пола и переносим из него только эту часть.
-     * Заметка карточки относится к личному имени, поэтому меняется вместе с первой частью.
+     * Перегенерировать часть имени, оставив остальные.
+     * Берём новое имя того же Градья и пола и переносим из него только эту часть —
+     * вместе со связанными с ней частями той же группы. Если часть у имени одна,
+     * карточка просто меняется целиком.
+     * Заметка карточки относится к первой части, поэтому меняется вместе с ней.
      */
     function regeneratePart(id: string, partIndex: number) {
         const index = names.value.findIndex((item) => item.id === id);
@@ -68,20 +70,27 @@ export function useNameGenerator() {
         const gradje = current && findGradje(current.gradjeId);
         if (!gradje) return;
 
-        const options = lastParams?.gradjeId === gradje.id ? lastParams.options : {};
+        const options = lastParams?.gradjeId === gradje.id ? lastParams.options : (gradje.mixedOptions ?? {});
         const gender: Gender = current.gender === 'any' ? pick<Gender>(['male', 'female']) : current.gender;
-        const oldPart = current.parts[partIndex];
+        const group = current.parts[partIndex].group;
+        const affected = current.parts
+            .map((_, i) => i)
+            .filter((i) => i === partIndex || (group !== undefined && current.parts[i].group === group));
 
         for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_NAME; attempt++) {
             const fresh = gradje.generate({ gender, options });
-            const part = fresh.parts.find((item) => item.kind === oldPart.kind);
-            if (!part || part.value === oldPart.value) continue;
+            const replacements = new Map<number, NamePart>();
+            for (const i of affected) {
+                const part = fresh.parts.find((item) => item.kind === current.parts[i].kind);
+                if (part) replacements.set(i, part);
+            }
+            if (replacements.size !== affected.length) continue;
+            if (affected.every((i) => replacements.get(i)?.value === current.parts[i].value)) continue;
 
-            const parts = current.parts.map((item, i) => (i === partIndex ? part : item));
             names.value[index] = {
                 ...current,
-                parts,
-                note: partIndex === 0 ? fresh.note : current.note,
+                parts: current.parts.map((item, i) => replacements.get(i) ?? item),
+                note: affected.includes(0) ? fresh.note : current.note,
             };
             return;
         }

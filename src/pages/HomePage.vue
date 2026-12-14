@@ -100,7 +100,12 @@ watch([gradjeId, gradjeOptions], regenerate, { immediate: true });
 .page {
     max-width: var(--page-width);
     margin: 0 auto;
-    padding: 24px 24px 64px;
+    /* Безопасные зоны: вырез экрана и панели браузера, лежащие поверх страницы. */
+    padding:
+        calc(48px + env(safe-area-inset-top, 0px))
+        calc(24px + env(safe-area-inset-right, 0px))
+        calc(64px + env(safe-area-inset-bottom, 0px))
+        calc(24px + env(safe-area-inset-left, 0px));
 }
 
 .hero {
@@ -234,7 +239,7 @@ watch([gradjeId, gradjeOptions], regenerate, { immediate: true });
 
 @media (max-width: 600px) {
     .page {
-        padding-top: 24px;
+        padding-top: calc(40px + env(safe-area-inset-top, 0px));
     }
 
     .controls__label {
