@@ -4,23 +4,15 @@ import SegmentedControl from '@/components/SegmentedControl.vue';
 import GradjeOptions from '@/components/GradjeOptions.vue';
 import NameCard from '@/components/NameCard.vue';
 import { gradjes, findGradje } from '@/generators/registry';
-import type { GenderFilter } from '@/generators/types';
 import { useNameGenerator, type GradjeFilter } from '@/composables/useNameGenerator';
 
 const NAMES_PER_BATCH = 12;
-
-const genderItems: { value: GenderFilter; label: string }[] = [
-    { value: 'any', label: 'Любые' },
-    { value: 'male', label: 'Мужские' },
-    { value: 'female', label: 'Женские' },
-];
 
 const gradjeItems = computed<{ value: GradjeFilter; label: string }[]>(() => [
     { value: 'all', label: 'Все Градья' },
     ...gradjes.map((gradje) => ({ value: gradje.id, label: gradje.name })),
 ]);
 
-const gender = ref<GenderFilter>('any');
 const gradjeId = ref<GradjeFilter>(gradjes.length === 1 ? gradjes[0].id : 'all');
 
 const selectedGradje = computed(() => (gradjeId.value === 'all' ? undefined : findGradje(gradjeId.value)));
@@ -38,14 +30,13 @@ const { names, generate, regeneratePart } = useNameGenerator();
 
 function regenerate() {
     generate({
-        gender: gender.value,
         gradjeId: gradjeId.value,
         options: gradjeOptions.value,
         count: NAMES_PER_BATCH,
     });
 }
 
-watch([gender, gradjeId, gradjeOptions], regenerate, { immediate: true });
+watch([gradjeId, gradjeOptions], regenerate, { immediate: true });
 </script>
 
 <template>
@@ -61,11 +52,6 @@ watch([gender, gradjeId, gradjeOptions], regenerate, { immediate: true });
 
         <section class="controls" aria-label="Параметры генерации">
             <div class="controls__main">
-                <div class="controls__row">
-                    <span class="controls__label">Пол</span>
-                    <SegmentedControl v-model="gender" label="Пол" :items="genderItems" />
-                </div>
-
                 <div class="controls__row">
                     <span class="controls__label">Градье</span>
                     <SegmentedControl v-model="gradjeId" label="Градье" :items="gradjeItems" />

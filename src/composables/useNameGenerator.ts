@@ -1,12 +1,11 @@
 import { ref } from 'vue';
 import { gradjes, findGradje } from '@/generators/registry.ts';
-import type { Gender, GenderFilter, GeneratedName } from '@/generators/types.ts';
+import type { Gender, GeneratedName } from '@/generators/types.ts';
 
 /** `'all'` — случайное Градье для каждой карточки. */
 export type GradjeFilter = string | 'all';
 
 export interface BatchParams {
-    gender: GenderFilter;
     gradjeId: GradjeFilter;
     /** Параметры конкретного Градья; учитываются, только если выбрано одно Градье. */
     options: Record<string, string | boolean>;
@@ -27,15 +26,15 @@ export function useNameGenerator() {
 
     function generate(params: BatchParams) {
         lastParams = params;
-        const { gender, gradjeId, options, count } = params;
+        const { gradjeId, options, count } = params;
         const single = gradjeId === 'all' ? undefined : findGradje(gradjeId);
 
         const generateOne = () => {
             const gradje = single ?? pick(gradjes);
-            const cardGender: Gender = gender === 'any' ? pick<Gender>(['male', 'female']) : gender;
-
+            // Выбора пола на странице нет: пол каждой карточки случайный.
+            // Генераторы, где имена делятся по полу (Таверия), по-прежнему его учитывают.
             return gradje.generate({
-                gender: cardGender,
+                gender: pick<Gender>(['male', 'female']),
                 options: single ? options : {},
             });
         };

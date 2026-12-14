@@ -1,5 +1,6 @@
 import type { GradjeConfig } from './types.ts';
 
+import { narlatvanGradje } from './narlatvan';
 import { retTatGradje } from './ret-tat';
 import { taveriaGradje } from './taveria';
 
@@ -11,6 +12,7 @@ import { taveriaGradje } from './taveria';
 export const gradjes: GradjeConfig[] = [
     retTatGradje,
     taveriaGradje,
+    narlatvanGradje,
 ];
 
 export function findGradje(id: string): GradjeConfig | undefined {
