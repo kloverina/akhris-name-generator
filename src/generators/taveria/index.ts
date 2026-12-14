@@ -5,7 +5,7 @@ import { generateTaveriaName } from './generator.ts';
 export const taveriaGradje: GradjeConfig = {
     id: 'taveria',
     name: 'Таверия',
-    description: 'Традиционные имена в духе простоязычья и новые — без подражания Ивагруму.',
+    description: 'Традиционные имена в духе простоязычья и новые — без подражания Ивагруме.',
     hasMeanings: false,
     options: [
         {
