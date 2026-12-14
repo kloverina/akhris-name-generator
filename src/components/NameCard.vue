@@ -40,10 +40,8 @@ const showMeanings = computed(() => props.gradje?.hasMeanings ?? false);
 const fullName = computed(() => props.name.parts.map((part) => part.value).join(' '));
 
 const genderLabels = { female: 'Женское', male: 'Мужское', any: 'Любой пол' } as const;
-const genderIcons = { female: '♀', male: '♂', any: '' } as const;
 
 const genderLabel = computed(() => genderLabels[props.name.gender]);
-const genderIcon = computed(() => genderIcons[props.name.gender]);
 
 const copied = ref(false);
 
@@ -68,7 +66,17 @@ async function copy() {
                 :class="`is-${name.gender}`"
                 :title="genderLabel"
             >
-                {{ genderIcon }}
+                <!-- SVG, а не символы ♀/♂: у шрифтов разная базовая линия, на iOS значок съезжает. -->
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <template v-if="name.gender === 'female'">
+                        <circle cx="6" cy="4.5" r="3.2" />
+                        <path d="M6 7.7v3.8M4 9.8h4" />
+                    </template>
+                    <template v-else>
+                        <circle cx="5" cy="7" r="3.2" />
+                        <path d="M7.3 4.7l3.2-3.2M7.5 1.5h3v3" />
+                    </template>
+                </svg>
             </span>
             <span class="name-card__gradje">{{ gradje?.name ?? name.gradjeId }}</span>
 
@@ -149,9 +157,18 @@ async function copy() {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    font-size: 11px;
     background: var(--color-surface-muted);
     color: var(--color-text-muted);
+}
+
+.name-card__gender svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .name-card__gender.is-female {

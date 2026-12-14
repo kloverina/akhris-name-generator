@@ -6,6 +6,7 @@ import {
   examples,
   familyEndings,
   forbiddenFragments,
+  forbiddenNames,
   initialVowels,
   placeRoots,
   specialBirthNames,
@@ -43,7 +44,20 @@ function isVowel(ch: string | undefined): boolean {
 
 function isForbidden(text: string): boolean {
   const lower = text.toLowerCase().replace(/-/g, '');
-  return forbiddenFragments.some((f) => lower.includes(f));
+  return forbiddenNames.includes(lower) || forbiddenFragments.some((f) => lower.includes(f));
+}
+
+/** Больше трёх согласных подряд (включая «й») не читается: Ийдсва, Ийс-Гйи. */
+const MAX_CONSONANT_RUN = 3;
+
+function hasLongConsonantRun(text: string): boolean {
+  let run = 0;
+  for (const ch of text.toLowerCase()) {
+    if (ch === '-') continue;
+    run = isVowel(ch) ? 0 : run + 1;
+    if (run > MAX_CONSONANT_RUN) return true;
+  }
+  return false;
 }
 
 function makeBirth(): string {
@@ -64,7 +78,12 @@ function makeAdultSuffix(birth: string): string {
     const last = birth[birth.length - 1].toLowerCase();
     const first = suffix[0];
     if (isVowel(last) && isVowel(first)) continue;
-    if (last === 'й' && first === 'й') continue;
+    // Одинаковые согласные на стыке (Эйд + де → Эйдде) тоже читаются плохо.
+    if (last === first) continue;
+    // Второй «й» на стыке плохо читается (Айтйо, Тиййон), поэтому слоги на «й»
+    // идут только после детских имён без «й». В примерах (Шиййя) это сохраняется.
+    if (first === 'й' && birth.toLowerCase().includes('й')) continue;
+    if (hasLongConsonantRun(birth + suffix)) continue;
     return suffix;
   }
   return 'ти';
@@ -79,7 +98,12 @@ function joinFamily(root: string, ending: string): string {
 
 function makeFamily(): string {
   const root = Math.random() < 0.75 ? weighted(placeRoots) : makeBirth();
-  return joinFamily(root, weighted(familyEndings));
+  for (let i = 0; i < 20; i++) {
+    const family = joinFamily(root, weighted(familyEndings));
+    if (!hasLongConsonantRun(family)) return family;
+  }
+  // «-ате» начинается с гласной и подходит к любой основе.
+  return joinFamily(root, 'ате');
 }
 
 function formatAdult(birth: string, suffix: string, form: Form): string {
