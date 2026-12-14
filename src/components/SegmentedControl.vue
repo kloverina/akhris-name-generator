@@ -31,7 +31,8 @@ const model = defineModel<T>({ required: true });
     gap: 4px;
     padding: 4px;
     background: var(--color-surface-muted);
-    border-radius: var(--radius-pill);
+    /* Не «таблетка»: в одну строку выглядит так же, а при переносе не превращается в овал. */
+    border-radius: var(--radius-lg);
 }
 
 .segmented__item {
@@ -56,9 +57,27 @@ const model = defineModel<T>({ required: true });
     box-shadow: 0 1px 3px rgb(42 38 32 / 10%);
 }
 
-@media (max-width: 480px) {
+/*
+ * На узких экранах пункты переносятся на вторую строку, и общая «таблетка»
+ * превращается в кривой овал. Поэтому здесь каждый пункт — отдельный чип.
+ */
+@media (max-width: 600px) {
+    .segmented {
+        display: flex;
+        gap: 6px;
+        padding: 0;
+        background: transparent;
+        border-radius: 0;
+    }
+
     .segmented__item {
-        padding: 7px 12px;
+        padding: 7px 14px;
+        background: var(--color-surface-muted);
+    }
+
+    .segmented__item.is-active {
+        background: var(--color-accent-soft);
+        box-shadow: none;
     }
 }
 </style>

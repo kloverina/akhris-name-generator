@@ -246,4 +246,11 @@ watch([gradjeId, gradjeOptions], regenerate, { immediate: true });
         width: 100%;
     }
 }
+
+/* Одна колонка: выравнивать высоту карточек не с чем, иначе короткие стоят пустыми. */
+@media (max-width: 559px) {
+    .results__grid {
+        grid-auto-rows: auto;
+    }
+}
 </style>
